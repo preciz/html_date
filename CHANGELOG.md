@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.7.2] - 2026-12-10
+- Fix: ignore namespaced tags (such as `<st1:time>` and `<st1:meta>`) in Floki adapters instead of raising `FunctionClauseError`
+- Fix documentation warnings
+
 ## [0.7.1] - 2026-01-18
 - fix: rescue ArgumentError in JSONLD parsing to handle non-map structures
 
