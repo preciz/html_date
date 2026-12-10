@@ -274,6 +274,43 @@ defmodule HTMLDateTest do
 
       assert {:ok, %HTMLDate.Result{html_tag: []}} = HTMLDate.parse(floki_tree)
     end
+
+    test "ignores namespaced <st1:time> tags while keeping standard <time> tags" do
+      html =
+        ~s(
+        <html>
+          <body>
+            <st1:time hour="18" minute="0" w:st="on"><span style="font-size:18px;">abends</span></st1:time>
+            <time datetime="2021-10-08">Oct 8, 2021</time>
+          </body>
+        </html>
+      )
+
+      {:ok, floki_tree} = Floki.parse_document(html)
+
+      assert {:ok,
+              %HTMLDate.Result{
+                html_tag: [%{name: "time.datetime", datetime: "2021-10-08", attributes: _}]
+              }} = HTMLDate.parse(floki_tree)
+    end
+
+    test "ignores namespaced <st1:meta> tags while keeping standard <meta> tags" do
+      html = ~s(
+        <html>
+          <head>
+            <st1:meta name="date" content="2020-01-01" />
+            <meta name="date" content="2022-05-01" />
+          </head>
+        </html>
+      )
+
+      {:ok, floki_tree} = Floki.parse_document(html)
+
+      assert {:ok,
+              %HTMLDate.Result{
+                meta: [%{name: "date", datetime: "2022-05-01", attributes: _}]
+              }} = HTMLDate.parse(floki_tree)
+    end
   end
 
   describe "LazyHTML adapter edge cases" do
